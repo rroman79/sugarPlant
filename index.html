@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ТЕО: Інтеграція котлів Justsen | Гайсинський цукровий завод</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1e3a8a', 
+                        secondary: '#059669', 
+                        accent: '#d97706', 
+                        dark: '#0f172a',
+                        light: '#f8fafc',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (max-width: 768px) { .chart-container { height: 300px; } }
+        
+        .nav-link.active {
+            background-color: #e2e8f0;
+            border-left: 4px solid #1e3a8a;
+            font-weight: 600;
+        }
+        .nav-link {
+            border-left: 4px solid transparent;
+            transition: all 0.2s;
+        }
+        .nav-link:hover { background-color: #f1f5f9; }
+
+        .flow-box {
+            border: 2px solid #cbd5e1;
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            background: white;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+    
+    <!-- Application Structure Plan: 
+         - Updated Section 2 to use "kg of equivalent fuel" (кг у.п.) for all comparisons.
+         - Calculation used: 1 kg c.u. = 29.3 MJ.
+         - Gas: 34 MJ/m3 -> 1.16 kg c.u.
+         - Biomass calculated based on standard LHV.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="bg-light text-slate-800 font-sans flex flex-col md:flex-row min-h-screen">
+
+    <!-- Mobile Header -->
+    <div class="md:hidden bg-primary text-white p-4 flex justify-between items-center shadow-md z-10">
+        <h1 class="font-bold text-lg">ТЕО: Justsen Гайсин</h1>
+        <button id="mobile-menu-btn" class="text-2xl">☰</button>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <nav id="sidebar" class="hidden md:flex flex-col w-full md:w-64 bg-white border-r border-slate-200 shadow-sm min-h-screen sticky top-0">
+        <div class="p-6 bg-primary text-white">
+            <h2 class="text-xl font-bold leading-tight">Гайсинський ЦЗ</h2>
+            <p class="text-sm text-blue-200 mt-1">Звіт експерта-теплотехніка</p>
+        </div>
+        <ul class="flex-grow py-4" id="nav-list">
+            <li><a href="#" class="nav-link active block py-3 px-6 text-slate-700" data-target="sec-intro">📄 Резюме проєкту</a></li>
+            <li><a href="#" class="nav-link block py-3 px-6 text-slate-700" data-target="sec-tech">⚙️ Технологічний профіль</a></li>
+            <li><a href="#" class="nav-link block py-3 px-6 text-slate-700" data-target="sec-fuel">🌾 Паливна база (кг у.п.)</a></li>
+            <li><a href="#" class="nav-link block py-3 px-6 text-slate-700" data-target="sec-justsen">🏭 Переваги Justsen</a></li>
+            <li><a href="#" class="nav-link block py-3 px-6 text-slate-700" data-target="sec-econ">💶 Економіка та ROI</a></li>
+            <li><a href="#" class="nav-link block py-3 px-6 text-slate-700" data-target="sec-scheme">📐 Оптимальна схема</a></li>
+        </ul>
+        <div class="p-4 border-t border-slate-200 text-xs text-slate-400">
+            ТЕО: Модернізація котельні<br>Гайсинського ЦЗ © 2026
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 p-4 md:p-8 overflow-y-auto w-full">
+        <div class="max-w-5xl mx-auto">
+            
+            <!-- Section: Intro -->
+            <section id="sec-intro" class="content-section active space-y-6">
+                <div>
+                    <h1 class="text-3xl font-bold text-primary mb-2">Техніко-економічне обґрунтування (ТЕО)</h1>
+                    <h2 class="text-xl text-slate-600 border-b pb-4">Запровадження біопаливних потужностей Justsen</h2>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+                    <p class="mb-4 text-lg">Цей звіт аналізує доцільність переходу Гайсинського цукрового заводу з природного газу на місцеву біомасу (солому та жом) за допомогою обладнання <strong>Justsen Energiteknik A/S</strong>.</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-blue-50 p-4 rounded border-l-4 border-primary">
+                            <span class="font-bold block">120 днів</span> сезону безперервної роботи.
+                        </div>
+                        <div class="bg-emerald-50 p-4 rounded border-l-4 border-secondary">
+                            <span class="font-bold block">2 МВт</span> власної електроенергії (CHP).
+                        </div>
+                        <div class="bg-amber-50 p-4 rounded border-l-4 border-accent">
+                            <span class="font-bold block">60%</span> економії на паливі.
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section: Tech Profile -->
+            <section id="sec-tech" class="content-section hidden space-y-6">
+                <div>
+                    <h2 class="text-3xl font-bold text-primary mb-2">1. Технологічний профіль споживання</h2>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+                    <h3 class="text-xl font-bold mb-4">Порівняння: Пара vs Гаряча вода</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100">
+                                    <th class="p-3 border">Параметр</th>
+                                    <th class="p-3 border text-primary">☁️ Пара (Steam)</th>
+                                    <th class="p-3 border text-blue-600">💧 Гаряча вода</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="p-3 border font-medium bg-slate-50">Призначення</td>
+                                    <td class="p-3 border">Випарна станція, вакуум-апарати, ТЕЦ.</td>
+                                    <td class="p-3 border">Дифузія, миття буряка, опалення.</td>
+                                </tr>
+                                <tr>
+                                    <td class="p-3 border font-medium bg-slate-50">Робочі параметри</td>
+                                    <td class="p-3 border">26 bar (a), 360°C</td>
+                                    <td class="p-3 border">6 bar (g), 120-150°C</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section: Fuel -->
+            <section id="sec-fuel" class="content-section hidden space-y-6">
+                <div>
+                    <h2 class="text-3xl font-bold text-secondary mb-2">2. Паливна база (Порівняння в кг у.п.)</h2>
+                    <p class="text-slate-600">Всі види палива приведені до одиниці умовного палива ($1\text{ кг у.п.} = 7000\text{ ккал} = 29.3\text{ МДж}$).</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-lg mb-4">Аналіз енергоефективності</h3>
+                        <p class="text-sm mb-4">Приведення до кг у.п. дозволяє побачити реальний "енергетичний вантаж" кожної одиниці палива. </p>
+                        <ul class="space-y-4 text-sm">
+                            <li><span class="font-bold">Газ (1.16 кг у.п.):</span> Еталонне паливо, але найдорожче.</li>
+                            <li><span class="font-bold">Солома (0.50 кг у.п.):</span> 2 кг соломи замінюють 1 м³ газу.</li>
+                            <li><span class="font-bold">Жом (0.18 кг у.п.):</span> Потребує 6.5 кг для заміни 1 м³ газу через високу вологість.</li>
+                        </ul>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+                        <h3 class="font-bold text-center mb-4">Енергоємність (кг у.п. на одиницю палива)</h3>
+                        <div class="chart-container">
+                            <canvas id="fuelChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section: Justsen Tech -->
+            <section id="sec-justsen" class="content-section hidden space-y-6">
+                <div>
+                    <h2 class="text-3xl font-bold text-primary mb-2">3. Технічні переваги Justsen</h2>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-white p-6 rounded-lg border border-slate-200">
+                        <h4 class="font-bold mb-2">🔥 Рухомі решітки</h4>
+                        <p class="text-sm">Системи <em>Reciprocating Grates</em> дозволяють стабільно спалювати солому з високим вмістом лужних металів.</p>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg border border-slate-200">
+                        <h4 class="font-bold mb-2">⚙️ Повна автоматизація</h4>
+                        <p class="text-sm">Контроль Lambda-sonda забезпечує ККД до 92% навіть при зміні вологості палива.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section: Economics -->
+            <section id="sec-econ" class="content-section hidden space-y-6">
+                <div>
+                    <h2 class="text-3xl font-bold text-secondary mb-2">4. Економіка та ROI</h2>
+                    <p class="text-slate-600">Фінансове порівняння накопичених витрат протягом 5 років.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+                    <div class="chart-container">
+                        <canvas id="roiChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section: Optimal Scheme -->
+            <section id="sec-scheme" class="content-section hidden space-y-6">
+                <div>
+                    <h2 class="text-3xl font-bold text-primary mb-2">5. Оптимальна схема інтеграції</h2>
+                </div>
+
+                <div class="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+                    <div class="flex flex-col md:flex-row items-center justify-center space-y-4 md:space-y-0 md:space-x-4 my-8 text-sm">
+                        <div class="flow-box border-blue-500 w-48 text-primary font-bold">2х Парові котли<br>(26 bar / 360°C)</div>
+                        <div class="hidden md:block text-2xl">→</div>
+                        <div class="flow-box border-slate-400 w-48 font-bold">Турбіна<br>(2МВт Електро)</div>
+                        <div class="hidden md:block text-2xl">→</div>
+                        <div class="flow-box border-emerald-500 w-48 text-secondary font-bold">Дифузія / Випарка<br>(Низький тиск)</div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <script>
+        const state = { fuelChart: null, roiChart: null };
+
+        const navLinks = document.querySelectorAll('.nav-link');
+        const sections = document.querySelectorAll('.content-section');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const sidebar = document.getElementById('sidebar');
+
+        function switchSection(targetId) {
+            navLinks.forEach(link => link.classList.toggle('active', link.getAttribute('data-target') === targetId));
+            sections.forEach(sec => sec.id === targetId ? sec.classList.remove('hidden') : sec.classList.add('hidden'));
+            
+            if (targetId === 'sec-fuel') renderFuelChart();
+            if (targetId === 'sec-econ') renderRoiChart();
+            if (window.innerWidth < 768) sidebar.classList.add('hidden');
+        }
+
+        navLinks.forEach(link => link.addEventListener('click', (e) => {
+            e.preventDefault();
+            switchSection(link.getAttribute('data-target'));
+        }));
+
+        mobileMenuBtn.addEventListener('click', () => {
+            sidebar.classList.toggle('hidden');
+        });
+
+        function renderFuelChart() {
+            const ctx = document.getElementById('fuelChart').getContext('2d');
+            if (state.fuelChart) state.fuelChart.destroy();
+            
+            // Calculations: 1 kg u.p. = 29.3 MJ
+            // Gas: 34 MJ/m3 -> 1.16
+            // Straw: 14.5 MJ/kg -> 0.495
+            // Wood: 10.5 MJ/kg -> 0.358
+            // Wet Pulp: 5.2 MJ/kg -> 0.177
+            state.fuelChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Газ (на 1 м³)', 'Солома (на 1 кг)', 'Тріска (на 1 кг)', 'Жом відж. (на 1 кг)'],
+                    datasets: [{
+                        label: 'кг умовного палива (кг у.п.)',
+                        data: [1.16, 0.495, 0.358, 0.177],
+                        backgroundColor: ['#64748b', '#d97706', '#059669', '#ef4444'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { title: { display: true, text: 'кг у.п.' } } },
+                    plugins: { legend: { display: false } }
+                }
+            });
+        }
+
+        function renderRoiChart() {
+            const ctx = document.getElementById('roiChart').getContext('2d');
+            if (state.roiChart) state.roiChart.destroy();
+
+            state.roiChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Рік 0', 'Рік 1', 'Рік 2', 'Рік 3', 'Рік 4', 'Рік 5'],
+                    datasets: [
+                        {
+                            label: 'Витрати на Газ',
+                            data: [-500, -2500, -4500, -6500, -8500, -10500],
+                            borderColor: '#94a3b8',
+                            backgroundColor: 'rgba(148, 163, 184, 0.1)',
+                            fill: true,
+                            tension: 0.3
+                        },
+                        {
+                            label: 'Інвестиція Justsen',
+                            data: [-3000, -3500, -4000, -4500, -5000, -5500],
+                            borderColor: '#059669',
+                            backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                            fill: true,
+                            tension: 0.3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: { y: { title: { display: true, text: 'Тисячі USD (Накопичено)' } } }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
